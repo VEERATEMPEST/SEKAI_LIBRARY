@@ -1,0 +1,17 @@
+import { BUILT_IN_GENRES } from "./storage.js";
+import { escapeHtml } from "./library.js";
+
+export function renderSettings(preferences) {
+  const customGenres = (preferences.customGenres || []).filter((genre) => !BUILT_IN_GENRES.includes(genre));
+  return `<div class="page-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h1>Settings</h1><p>Manage your Sekai experience and library data.</p></div></div>
+    <div class="settings-grid">
+      <section class="settings-panel"><div class="settings-icon">✦</div><div><h2>Appearance</h2><p>Choose your preferred reading-space theme.</p></div><label class="setting-control"><span>Theme</span><select id="theme-setting"><option value="dark" ${preferences.theme !== "light" ? "selected" : ""}>Midnight purple</option><option value="light" ${preferences.theme === "light" ? "selected" : ""}>Soft light</option></select></label></section>
+      <section class="settings-panel"><div class="settings-icon">▦</div><div><h2>Library view</h2><p>Set how your titles appear when you open My Library.</p></div><label class="setting-control"><span>Default view</span><select id="view-setting"><option value="grid" ${preferences.view !== "list" ? "selected" : ""}>Cover grid</option><option value="list" ${preferences.view === "list" ? "selected" : ""}>Compact list</option></select></label></section>
+      <section class="settings-panel"><div class="settings-icon">⬇</div><div><h2>Export library</h2><p>Download your titles and uploaded cover images as a JSON backup.</p></div><button class="button" data-action="export-backup">Download backup</button></section>
+      <section class="settings-panel"><div class="settings-icon">⬆</div><div><h2>Import library</h2><p>Restore a Sekai backup. Choose whether to merge it or replace your current collection.</p></div><label class="button file-button">Choose backup<input id="import-file" type="file" accept="application/json,.json" hidden></label></section>
+      <section class="settings-panel"><div class="settings-icon">✧</div><div><h2>Custom genres</h2><p>Add genre choices to the Add Title form. Existing custom genres can be removed.</p><div class="custom-genre-row"><input id="custom-genre-input" maxlength="40" placeholder="Add a genre"><button class="button button-small" data-action="add-genre">Add genre</button></div><div class="check-list genre-list">${customGenres.map((genre) => `<span class="genre-chip">${escapeHtml(genre)} <button data-action="remove-genre" data-genre="${escapeHtml(genre)}" aria-label="Remove ${escapeHtml(genre)}">×</button></span>`).join("") || `<span class="muted" style="font-size:10px">No custom genres yet.</span>`}</div></section>
+      <section class="settings-panel"><div class="settings-icon">⚙</div><div><h2>Preferences</h2><p>Restore the app's display preferences to their defaults. Your library data is not affected.</p></div><button class="button" data-action="reset-preferences">Reset preferences</button></section>
+      <section class="settings-panel danger-panel"><div class="settings-icon">⌫</div><div><h2>Clear library</h2><p>Permanently delete all titles and cover images stored in this browser.</p></div><button class="button button-danger" data-action="clear-library">Clear all titles</button></section>
+      <section class="settings-panel about-panel"><div class="settings-icon">S</div><div><h2>Sekai Library</h2><p>Personal manga, manhwa, webtoon, and novel collection manager.</p><small>Version 1.0 · Your data stays in this browser · No account required</small></div></section>
+    </div>`;
+}

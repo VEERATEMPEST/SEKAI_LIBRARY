@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d19">
+  <meta name="description" content="A personal library for manga, manhwa, webtoons, and novels.">
+  <title>Sekai Library — Your reading universe</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/sekai-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/library.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Sekai Library dashboard">
+        <span class="brand-mark">S</span><span class="brand-copy"><strong>SEKAI</strong><small>YOUR READING UNIVERSE</small></span>
+      </a>
+      <div class="sidebar-scroll">
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <a href="#dashboard" data-route="dashboard"><span class="nav-icon">⌂</span>Dashboard</a>
+          <a href="#library" data-route="library"><span class="nav-icon">▦</span>My Library<span class="nav-count" id="library-count">0</span></a>
+          <a href="#statistics" data-route="statistics"><span class="nav-icon">▥</span>Statistics</a>
+        </nav>
+        <p class="nav-label">COLLECTION</p>
+        <nav class="primary-nav" aria-label="Collection filters">
+          <a href="#type/anime" data-route="type/anime"><span class="nav-icon">A</span>Anime</a>
+          <a href="#type/manga" data-route="type/manga"><span class="nav-icon">M</span>Manga</a>
+          <a href="#type/manhwa" data-route="type/manhwa"><span class="nav-icon">화</span>Manhwa</a>
+          <a href="#type/manhua" data-route="type/manhua"><span class="nav-icon">C</span>Manhua</a>
+          <a href="#type/webtoon" data-route="type/webtoon"><span class="nav-icon">▤</span>Webtoons</a>
+          <a href="#type/light-novel" data-route="type/light-novel"><span class="nav-icon">N</span>Light Novels</a>
+          <a href="#type/novel" data-route="type/novel"><span class="nav-icon">▧</span>Novels</a>
+        </nav>
+        <p class="nav-label">READING STATUS</p>
+        <nav class="primary-nav" aria-label="Reading status filters">
+          <a href="#status/currently-reading" data-route="status/currently-reading"><span class="status-dot dot-reading"></span>Currently Reading</a>
+          <a href="#status/completed" data-route="status/completed"><span class="status-dot dot-completed"></span>Completed</a>
+          <a href="#status/plan-to-read" data-route="status/plan-to-read"><span class="status-dot dot-plan"></span>Plan to Read</a>
+          <a href="#status/on-hold" data-route="status/on-hold"><span class="status-dot dot-hold"></span>On Hold</a>
+          <a href="#favorites" data-route="favorites"><span class="nav-icon favorite-nav">♥</span>Favorites</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-spark">✦</span><p>Your next favorite<br>story is waiting.</p><span>One story at a time.</span></div>
+        <a href="#settings" data-route="settings" class="settings-link"><span class="nav-icon">⚙</span>Settings</a>
+        <div class="profile-row"><span class="avatar">S</span><span><strong>My Library</strong><small>Personal collection</small></span><span class="profile-more">•••</span></div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>Sekai Library</span><span class="crumb-slash">/</span><strong id="page-label">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search your library..." aria-label="Search your library"><kbd>⌘ K</kbd></label>
+          <button class="icon-button top-add" id="quick-add" aria-label="Add a title">＋</button>
+          <span class="top-avatar">S</span>
+        </div>
+      </header>
+      <main id="app-main" tabindex="-1"></main>
+      <footer class="app-footer"><span>SEKAI LIBRARY</span><span>One story at a time.</span></footer>
+    </div>
+  </div>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div id="modal-root"></div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

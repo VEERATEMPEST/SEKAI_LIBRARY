@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" fill="none">
+  <defs>
+    <linearGradient id="background" x1="30" y1="0" x2="340" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#56336F"/>
+      <stop offset=".52" stop-color="#30203F"/>
+      <stop offset="1" stop-color="#171222"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 197 -165 0 184 174)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BD79E8" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#BD79E8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h360v500H0z"/>
+  <path fill="url(#glow)" d="M0 0h360v500H0z"/>
+  <path stroke="#E8C9FF" stroke-opacity=".22" d="M28 28h304v444H28z"/>
+  <circle cx="181" cy="186" r="78" fill="#EBD5FF" fill-opacity=".08" stroke="#E4C2FF" stroke-opacity=".58"/>
+  <path d="M195 119a72 72 0 1 0 59 107 62 62 0 0 1-59-107Z" fill="#E8C9FF" fill-opacity=".84"/>
+  <path d="m88 112 4 12 12 4-12 4-4 12-4-12-12-4 12-4 4-12Zm184 89 3 9 9 3-9 3-3 9-3-9-9-3 9-3 3-9ZM121 273l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" fill="#F2DFFF" fill-opacity=".85"/>
+  <path stroke="#DDB6F4" stroke-opacity=".34" d="M74 346h212M96 362h168M119 378h122"/>
+</svg>
