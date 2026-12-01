@@ -27,6 +27,8 @@ The app uses ES modules, so open it through a local web server rather than direc
 - Anime entries with multiple character and highlight picture galleries.
 - JPG, PNG, and WebP cover and Anime picture uploads (up to 8 MB per image).
 - Reading chapter/volume progress, status updates, progress limits, and completion prompts.
+- Anime-only **Watching** and **Plan to Watch** statuses, alongside the reading statuses used by other formats.
+- Installable as a browser app, with the app shell and local library available offline after the first visit.
 - Combined search, genre/type/status filters, sorting, and grid/list views.
 - Collection statistics with content-type, status, genre, and progress breakdowns.
 - JSON backup export and validated merge/replace import.
@@ -35,5 +37,7 @@ The app uses ES modules, so open it through a local web server rather than direc
 ## Data and backups
 
 Your collection is stored in this browser's IndexedDB and does not leave your device. Clearing site data or changing browser profiles can remove access to it, so export a JSON backup periodically from **Settings**. Backups include title records and uploaded cover images. Import offers a merge or replace operation; replace is performed as one database transaction. Existing collections created under the previous app name remain available.
+
+The service worker caches the app shell for offline use; open the app once while online before disconnecting. When changing the cached app files, increment `CACHE_NAME` in `sw.js` so installed copies receive the update. Browser installation and offline support require a secure context, such as HTTPS or `localhost` (VS Code Live Server works). Your collection remains local to the same browser profile and does not sync between devices.
 
 No separate build, package installation, or database setup is required.

@@ -5,8 +5,8 @@ import { renderDashboard } from "./dashboard.js";
 import { renderStatistics } from "./statistics.js";
 import { renderSettings } from "./settings.js";
 import {
-  CONTENT_TYPES, createId, downloadBackup, getPreferences, IMAGE_GALLERY_TYPES, readBackupFile,
-  READING_STATUSES, savePreferences
+  ALL_STATUSES, ANIME_STATUSES, CONTENT_TYPES, createId, downloadBackup, getPreferences, IMAGE_GALLERY_TYPES, readBackupFile,
+  savePreferences, statusesForType
 } from "./storage.js";
 
 const main = document.querySelector("#app-main");
@@ -17,6 +17,18 @@ let titles = [];
 let preferences = getPreferences();
 let pendingImport = null;
 let listOptions = { genre: "", type: "", status: "", sort: "newest" };
+let deferredInstallPrompt = null;
+
+const installButton = document.querySelector("#install-app");
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
 
 function toast(message, type = "success") {
   const element = document.createElement("div");
@@ -34,7 +46,7 @@ function applyPreferences() {
 function routeInfo() {
   const path = decodeURIComponent(location.hash.slice(1) || "dashboard");
   if (path.startsWith("type/")) return { page: "library", type: CONTENT_TYPES.find((type) => type.toLowerCase().replaceAll(" ", "-") === path.slice(5)) || "" };
-  if (path.startsWith("status/")) return { page: "library", status: READING_STATUSES.find((status) => status.toLowerCase().replaceAll(" ", "-") === path.slice(7)) || "" };
+  if (path.startsWith("status/")) return { page: "library", status: ALL_STATUSES.find((status) => status.toLowerCase().replaceAll(" ", "-") === path.slice(7)) || "" };
   if (path === "favorites") return { page: "library", favoritesOnly: true };
   if (["dashboard", "library", "statistics", "settings"].includes(path)) return { page: path };
   return { page: "dashboard" };
@@ -66,11 +78,12 @@ function renderLibrary(route) {
   const allGenres = [...new Set(titles.flatMap((title) => title.genres || []))].sort((a, b) => a.localeCompare(b));
   const typeSelected = filters.type || "";
   const statusSelected = filters.status || "";
+  const statusOptions = route.type ? statusesForType(route.type) : ALL_STATUSES;
   return `${pageHeading(route.type || route.status || (route.favoritesOnly ? "Favorites" : "My Library"), route.type ? `Browse your ${route.type} collection.` : route.status ? `Titles marked “${route.status}”.` : route.favoritesOnly ? "Stories you have added to your favorites." : "Every story on your personal shelves.", `<button class="button button-primary" data-action="add-title">＋ Add a title</button>`)}
     <div class="library-toolbar toolbar"><label class="toolbar-search"><span>⌕</span><input id="library-search" type="search" value="${escapeHtml(searchInput.value)}" placeholder="Search title, author, artist..." aria-label="Search titles"></label>
       <select id="genre-filter" aria-label="Filter by genre"><option value="">All genres</option>${allGenres.map((genre) => `<option value="${escapeHtml(genre)}" ${genre === filters.genre ? "selected" : ""}>${escapeHtml(genre)}</option>`).join("")}</select>
       ${route.type || route.favoritesOnly ? "" : `<select id="type-filter" aria-label="Filter by content type"><option value="">All types</option>${CONTENT_TYPES.map((type) => `<option value="${escapeHtml(type)}" ${type === typeSelected ? "selected" : ""}>${escapeHtml(type)}</option>`).join("")}</select>`}
-      ${route.status || route.favoritesOnly ? "" : `<select id="status-filter" aria-label="Filter by reading status"><option value="">All statuses</option>${READING_STATUSES.map((status) => `<option value="${escapeHtml(status)}" ${status === statusSelected ? "selected" : ""}>${escapeHtml(status)}</option>`).join("")}</select>`}
+      ${route.status || route.favoritesOnly ? "" : `<select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option>${statusOptions.map((status) => `<option value="${escapeHtml(status)}" ${status === statusSelected ? "selected" : ""}>${escapeHtml(status)}</option>`).join("")}</select>`}
       <select id="sort-filter" aria-label="Sort library"><option value="newest" ${listOptions.sort === "newest" ? "selected" : ""}>Recently added</option><option value="oldest" ${listOptions.sort === "oldest" ? "selected" : ""}>Oldest added</option><option value="title-asc" ${listOptions.sort === "title-asc" ? "selected" : ""}>Title A–Z</option><option value="title-desc" ${listOptions.sort === "title-desc" ? "selected" : ""}>Title Z–A</option><option value="rating-high" ${listOptions.sort === "rating-high" ? "selected" : ""}>Highest rated</option><option value="rating-low" ${listOptions.sort === "rating-low" ? "selected" : ""}>Lowest rated</option><option value="updated" ${listOptions.sort === "updated" ? "selected" : ""}>Recently updated</option></select>
       <div class="view-toggle" aria-label="Library view"><button data-action="set-view" data-view="grid" class="${preferences.view === "grid" ? "active" : ""}" aria-label="Grid view" aria-pressed="${preferences.view === "grid"}">▦</button><button data-action="set-view" data-view="list" class="${preferences.view === "list" ? "active" : ""}" aria-label="List view" aria-pressed="${preferences.view === "list"}">☷</button></div>
     </div><div class="results-line"><span>${filtered.length} ${filtered.length === 1 ? "title" : "titles"}</span><span>${filters.query ? `Search: “${escapeHtml(filters.query)}”` : ""}</span></div>${renderBookCards(filtered, preferences.view)}`;
@@ -210,7 +223,7 @@ function currentFormTitle(form) {
     chapterCurrent: Number(values.get("chapterCurrent") || 0),
     volumeTotal: values.get("volumeTotal") === "" ? null : Number(values.get("volumeTotal")),
     volumeCurrent: Number(values.get("volumeCurrent") || 0),
-    status: String(values.get("status") || "Plan to Read"),
+    status: String(values.get("status") || (String(values.get("type")) === "Anime" ? "Plan to Watch" : "Plan to Read")),
     rating: values.get("rating") === "" ? null : Number(values.get("rating")),
     favorite: values.has("favorite"),
     notes: String(values.get("notes") || "").trim(),
@@ -258,7 +271,15 @@ function openProgressModal(id) {
 function openStatusModal(id) {
   const title = titles.find((item) => item.id === id);
   if (!title) return toast("That title could not be found.", "error");
-  openModal("Change reading status", `<form id="status-form" data-id="${escapeHtml(id)}"><p class="confirm-copy">${escapeHtml(title.title)}</p><div class="field"><label for="new-status">Reading status</label><select id="new-status" name="status">${READING_STATUSES.map((status) => `<option ${status === title.status ? "selected" : ""}>${escapeHtml(status)}</option>`).join("")}</select></div><div class="form-actions"><button type="button" class="button button-quiet" data-action="close-modal">Cancel</button><button class="button button-primary">Save status</button></div></form>`);
+  openModal("Change status", `<form id="status-form" data-id="${escapeHtml(id)}"><p class="confirm-copy">${escapeHtml(title.title)}</p><div class="field"><label for="new-status">Status</label><select id="new-status" name="status">${statusesForType(title.type).map((status) => `<option ${status === title.status ? "selected" : ""}>${escapeHtml(status)}</option>`).join("")}</select></div><div class="form-actions"><button type="button" class="button button-quiet" data-action="close-modal">Cancel</button><button class="button button-primary">Save status</button></div></form>`);
+}
+
+function updateStatusFromProgress(title) {
+  if (title.type === "Anime" && ["Plan to Watch", "Plan to Read"].includes(title.status)) {
+    title.status = "Watching";
+  } else if (title.type !== "Anime" && title.status === "Plan to Read") {
+    title.status = "Currently Reading";
+  }
 }
 
 async function changeChapter(id, amount) {
@@ -270,7 +291,7 @@ async function changeChapter(id, amount) {
   }
   title.chapterCurrent = next;
   title.updatedAt = new Date().toISOString();
-  if (title.status === "Plan to Read" && next > 0) title.status = "Currently Reading";
+  if (next > 0) updateStatusFromProgress(title);
   await persistAndRender(title, "Reading progress updated.");
   if (reachedFinalMilestone(title) && title.status !== "Completed" && window.confirm("You reached the final chapter or volume. Mark this title as Completed?")) {
     title.status = "Completed";
@@ -346,6 +367,18 @@ async function handleAction(action, target) {
     await openTitle(titles[Math.floor(Math.random() * titles.length)].id);
   } else if (action === "set-view") {
     await savePreferencesAndRender({ ...preferences, view: target.dataset.view });
+  } else if (action === "install-app") {
+    if (!deferredInstallPrompt) return;
+    try {
+      await deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+    } catch (error) {
+      console.error("Could not start app installation.", error);
+      toast(`Could not install the app: ${error.message}`, "error");
+    } finally {
+      deferredInstallPrompt = null;
+      installButton.hidden = true;
+    }
   } else if (action === "export-backup") {
     try {
       downloadBackup(titles);
@@ -457,7 +490,7 @@ document.addEventListener("submit", async (event) => {
     title.chapterCurrent = Number(new FormData(form).get("chapter"));
     title.volumeCurrent = Number(new FormData(form).get("volume"));
     title.updatedAt = new Date().toISOString();
-    if (title.status === "Plan to Read" && (title.chapterCurrent > 0 || title.volumeCurrent > 0)) title.status = "Currently Reading";
+    if (title.chapterCurrent > 0 || title.volumeCurrent > 0) updateStatusFromProgress(title);
     const shouldOfferComplete = reachedFinalMilestone(title) && title.status !== "Completed";
     const success = await persistAndRender(title, "Reading progress updated.");
     if (success && shouldOfferComplete && window.confirm("You reached the final chapter or volume. Mark this title as Completed?")) {
@@ -510,6 +543,18 @@ document.addEventListener("change", async (event) => {
   } else if (id === "type") {
     const animeInfo = modalRoot.querySelector("#anime-info");
     if (animeInfo) animeInfo.hidden = !IMAGE_GALLERY_TYPES.includes(value);
+    const statusSelect = modalRoot.querySelector("#status");
+    if (statusSelect) {
+      const currentStatus = statusSelect.value;
+      const availableStatuses = statusesForType(value);
+      const fallbackStatus = value === "Anime" ? "Plan to Watch" : "Plan to Read";
+      const nextStatus = (value === "Anime" && currentStatus === "Plan to Read")
+        || (value !== "Anime" && ANIME_STATUSES.includes(currentStatus))
+        ? fallbackStatus
+        : currentStatus;
+      statusSelect.innerHTML = availableStatuses.map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`).join("");
+      statusSelect.value = availableStatuses.includes(nextStatus) ? nextStatus : fallbackStatus;
+    }
   }
 });
 
@@ -574,6 +619,13 @@ document.querySelector(".global-search").addEventListener("click", () => {
 });
 
 try {
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Sekai Library offline support could not be enabled.", error);
+    });
+  } else {
+    console.warn("Sekai Library offline support requires a secure context and service worker support.");
+  }
   if (!location.hash) location.hash = "#dashboard";
   titles = await getAllTitles();
   await render();

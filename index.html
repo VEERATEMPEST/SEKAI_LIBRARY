@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d19">
   <meta name="description" content="A personal library for manga, manhwa, webtoons, and novels.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sekai Library — Your reading universe</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/icons/sekai-mark.svg">
+  <link rel="apple-touch-icon" href="assets/icons/sekai-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,8 +42,10 @@
           <a href="#type/light-novel" data-route="type/light-novel"><span class="nav-icon">N</span>Light Novels</a>
           <a href="#type/novel" data-route="type/novel"><span class="nav-icon">▧</span>Novels</a>
         </nav>
-        <p class="nav-label">READING STATUS</p>
-        <nav class="primary-nav" aria-label="Reading status filters">
+        <p class="nav-label">READING &amp; WATCHING</p>
+        <nav class="primary-nav" aria-label="Status filters">
+          <a href="#status/watching" data-route="status/watching"><span class="status-dot dot-reading"></span>Watching</a>
+          <a href="#status/plan-to-watch" data-route="status/plan-to-watch"><span class="status-dot dot-plan"></span>Plan to Watch</a>
           <a href="#status/currently-reading" data-route="status/currently-reading"><span class="status-dot dot-reading"></span>Currently Reading</a>
           <a href="#status/completed" data-route="status/completed"><span class="status-dot dot-completed"></span>Completed</a>
           <a href="#status/plan-to-read" data-route="status/plan-to-read"><span class="status-dot dot-plan"></span>Plan to Read</a>
@@ -60,6 +66,7 @@
         <div class="breadcrumb"><span>Sekai Library</span><span class="crumb-slash">/</span><strong id="page-label">Dashboard</strong></div>
         <div class="topbar-actions">
           <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search your library..." aria-label="Search your library"><kbd>⌘ K</kbd></label>
+          <button class="button button-small install-app" id="install-app" data-action="install-app" type="button" hidden>Install app</button>
           <button class="icon-button top-add" id="quick-add" aria-label="Add a title">＋</button>
           <span class="top-avatar">S</span>
         </div>

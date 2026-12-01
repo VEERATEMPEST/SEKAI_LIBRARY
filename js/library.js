@@ -1,4 +1,4 @@
-import { BUILT_IN_GENRES, CONTENT_TYPES, IMAGE_GALLERY_TYPES, READING_STATUSES } from "./storage.js";
+import { BUILT_IN_GENRES, CONTENT_TYPES, IMAGE_GALLERY_TYPES, statusesForType } from "./storage.js";
 import { progressFor } from "./filters.js";
 
 export function escapeHtml(value = "") {
@@ -79,7 +79,7 @@ export function titleFormMarkup(title = null, preferences = {}) {
       <div class="field"><label for="year">Release year</label><input id="year" name="year" type="number" min="1" max="${new Date().getFullYear() + 10}" step="1" value="${escapeHtml(record.year || "")}" placeholder="e.g. 2022"></div>
       <div class="field"><label for="language">Original language</label><input id="language" name="language" maxlength="60" value="${escapeHtml(record.language || "")}" placeholder="e.g. English"></div>
       <div class="field"><label for="type">Content type</label><select id="type" name="type">${optionList(CONTENT_TYPES, record.type)}</select></div>
-      <div class="field"><label for="status">Reading status</label><select id="status" name="status">${optionList(READING_STATUSES, record.status)}</select></div>
+      <div class="field"><label for="status">Status</label><select id="status" name="status">${optionList(statusesForType(record.type), record.status)}</select></div>
       <div class="field full"><span class="field-label">Genres</span><div class="check-list">${genres.map((genre) => `<label class="check-option"><input type="checkbox" name="genres" value="${escapeHtml(genre)}" ${(record.genres || []).includes(genre) ? "checked" : ""}><span>${escapeHtml(genre)}</span></label>`).join("")}</div></div>
       <section id="anime-info" class="field full anime-info" ${IMAGE_GALLERY_TYPES.includes(record.type) ? "" : "hidden"}>
         <span class="field-label">${escapeHtml(record.type)} Info</span>
@@ -104,7 +104,7 @@ export function titleFormMarkup(title = null, preferences = {}) {
 export function detailMarkup(title) {
   const progress = progressFor(title);
   const facts = [
-    ["Content type", title.type], ["Reading status", title.status], ["Author", title.author],
+    ["Content type", title.type], ["Status", title.status], ["Author", title.author],
     ["Artist / Illustrator", title.artist], ["Release year", title.year], ["Language", title.language],
     ["Current chapter", `${Number(title.chapterCurrent) || 0}${title.chapterTotal ? ` / ${title.chapterTotal}` : ""}`],
     ["Current volume", `${Number(title.volumeCurrent) || 0}${title.volumeTotal ? ` / ${title.volumeTotal}` : ""}`],

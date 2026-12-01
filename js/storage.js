@@ -28,10 +28,16 @@ export const BUILT_IN_GENRES = [
 
 export const CONTENT_TYPES = ["Anime", "Manga", "Manhwa", "Manhua", "Webtoon", "Light Novel", "Novel"];
 export const IMAGE_GALLERY_TYPES = ["Anime", "Manhwa", "Manhua", "Webtoon"];
+export const ANIME_STATUSES = ["Plan to Watch", "Watching"];
 export const READING_STATUSES = [
   "Plan to Read", "Currently Reading", "Completed", "On Hold", "Dropped",
   "Waiting for Updates", "Re-reading"
 ];
+export const ALL_STATUSES = [...READING_STATUSES, ...ANIME_STATUSES];
+
+export function statusesForType(type) {
+  return type === "Anime" ? [...ANIME_STATUSES, ...READING_STATUSES] : READING_STATUSES;
+}
 
 export function createId() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
@@ -48,7 +54,10 @@ export function validateTitleRecord(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return "Each title must be an object.";
   if (typeof value.title !== "string" || !value.title.trim()) return "Each title needs a non-empty title.";
   if (!CONTENT_TYPES.includes(value.type)) return `“${value.title}” has an unsupported content type.`;
-  if (!READING_STATUSES.includes(value.status)) return `“${value.title}” has an unsupported reading status.`;
+  if (!ALL_STATUSES.includes(value.status)) return `“${value.title}” has an unsupported status.`;
+  if (ANIME_STATUSES.includes(value.status) && value.type !== "Anime") {
+    return `“${value.title}” can only use Anime statuses for Anime titles.`;
+  }
   for (const key of ["chapterCurrent", "chapterTotal", "volumeCurrent", "volumeTotal", "rating"]) {
     if (value[key] !== undefined && value[key] !== null && (!Number.isFinite(Number(value[key])) || Number(value[key]) < 0)) {
       return `“${value.title}” has an invalid ${key} value.`;
