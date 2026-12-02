@@ -24,6 +24,7 @@ The app uses ES modules, so open it through a local web server rather than direc
 
 - Dashboard summaries, recently added/updated/viewed titles, favorites, continue reading, and a random title picker.
 - Create, edit, view, delete, rate, favorite, and organize library records.
+- Duplicate-series detection prevents re-entry by matching normalized primary and alternative titles, including imports and repeated form submissions.
 - Anime entries with multiple character and highlight picture galleries.
 - JPG, PNG, and WebP cover and Anime picture uploads (up to 8 MB per image).
 - Reading chapter/volume progress, status updates, progress limits, and completion prompts.

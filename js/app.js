@@ -6,7 +6,7 @@ import { renderStatistics } from "./statistics.js";
 import { renderSettings } from "./settings.js";
 import {
   ALL_STATUSES, ANIME_STATUSES, CONTENT_TYPES, createId, downloadBackup, getPreferences, IMAGE_GALLERY_TYPES, readBackupFile,
-  savePreferences, statusesForType
+  findDuplicateSeries, savePreferences, statusesForType
 } from "./storage.js";
 
 const main = document.querySelector("#app-main");
@@ -142,6 +142,23 @@ function openTitleForm(id = "") {
   form.dataset.coverData = title?.coverData || "";
   form.dataset.characterImages = JSON.stringify(title?.characterImages || []);
   form.dataset.highlightImages = JSON.stringify(title?.highlightImages || []);
+  const updateDuplicateWarning = () => {
+    const candidate = {
+      title: form.querySelector("#title")?.value || "",
+      alternativeTitle: form.querySelector("#alternativeTitle")?.value || ""
+    };
+    const duplicate = findDuplicateSeries(candidate, titles, form.dataset.id);
+    const warning = form.querySelector("#duplicate-series-warning");
+    const submitButton = form.querySelector('[type="submit"]');
+    warning.hidden = !duplicate;
+    warning.textContent = duplicate
+      ? `This series is already in your library as “${duplicate.title}”.`
+      : "";
+    submitButton.disabled = Boolean(duplicate);
+  };
+  form.querySelector("#title").addEventListener("input", updateDuplicateWarning);
+  form.querySelector("#alternativeTitle").addEventListener("input", updateDuplicateWarning);
+  updateDuplicateWarning();
   const fileInput = form.querySelector("#cover-file");
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];
@@ -237,6 +254,7 @@ function currentFormTitle(form) {
 
 async function submitTitleForm(form) {
   if (!form.reportValidity()) return;
+  if (form.dataset.submitting === "true") return;
   const title = currentFormTitle(form);
   if (title.chapterTotal !== null && title.chapterCurrent > title.chapterTotal) {
     return toast("Current chapter cannot exceed the known chapter total.", "error");
@@ -245,17 +263,25 @@ async function submitTitleForm(form) {
     return toast("Current volume cannot exceed the known volume total.", "error");
   }
   if (title.rating !== null && (title.rating < 1 || title.rating > 10)) return toast("Rating must be between 1 and 10.", "error");
-  const duplicate = titles.find((item) => item.id !== title.id && item.title.trim().toLocaleLowerCase() === title.title.toLocaleLowerCase());
-  if (duplicate && !window.confirm(`“${title.title}” is already in your library. Add it anyway?`)) return;
+  const duplicate = findDuplicateSeries(title, titles, title.id);
+  if (duplicate) return toast(`“${duplicate.title}” is already in your library. The duplicate was not added.`, "error");
+  const submitButton = form.querySelector('[type="submit"]');
+  form.dataset.submitting = "true";
+  submitButton.disabled = true;
   try {
     await saveTitle(title);
     titles = await getAllTitles();
     closeModal();
     await render();
-    toast(duplicate ? "Title saved (duplicate title allowed)." : form.dataset.id ? "Title updated." : "Title added to your library.");
+    toast(form.dataset.id ? "Title updated." : "Title added to your library.");
   } catch (error) {
     console.error("Could not save title.", error);
     toast(`Could not save the title: ${error.message}`, "error");
+  } finally {
+    if (submitButton.isConnected) {
+      form.dataset.submitting = "false";
+      submitButton.disabled = false;
+    }
   }
 }
 
@@ -447,7 +473,15 @@ async function importTitles(mode) {
       await replaceTitles(imported);
     } else {
       const existingIds = new Set(titles.map((title) => title.id));
-      imported = imported.map((title) => existingIds.has(title.id) ? { ...title, id: createId() } : title);
+      const accepted = [];
+      const seen = [...titles];
+      for (const title of imported) {
+        if (findDuplicateSeries(title, seen)) continue;
+        const importedTitle = existingIds.has(title.id) ? { ...title, id: createId() } : title;
+        accepted.push(importedTitle);
+        seen.push(importedTitle);
+      }
+      imported = accepted;
       await saveTitles(imported);
     }
     titles = await getAllTitles();

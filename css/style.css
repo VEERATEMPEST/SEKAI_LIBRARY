@@ -99,6 +99,7 @@ h1, h2, h3, p { margin-top: 0; }
 .field input, .field select, .field textarea, .toolbar select, .toolbar input, .field .input-like { width: 100%; padding: 10px 11px; border: 1px solid #352b43; border-radius: 7px; background: #120f1b; color: var(--text); font-size: 11px; }
 .field textarea { min-height: 90px; resize: vertical; }.field select option { background: #191426; }
 .field-hint { color: var(--faint); font-size: 9px; }.cover-upload { display: flex; gap: 12px; align-items: center; }
+.duplicate-warning { color: #ffb4b4; border: 1px solid #8a4451; border-radius: 8px; background: #321d29; padding: 8px 10px; }
 .cover-preview { width: 61px; height: 82px; object-fit: cover; border-radius: 6px; background: #30243f; }
 .check-list { display: flex; flex-wrap: wrap; gap: 7px; }.check-option { position: relative; }.check-option input { position: absolute; opacity: 0; pointer-events: none; }
 .check-option span { display: inline-flex; padding: 6px 9px; border: 1px solid #3d334b; border-radius: 99px; color: #aaa1b7; font-size: 9px; cursor: pointer; }

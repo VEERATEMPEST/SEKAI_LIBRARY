@@ -74,6 +74,7 @@ export function titleFormMarkup(title = null, preferences = {}) {
       </div></div>
       <div class="field"><label for="title">Title <span aria-hidden="true">*</span></label><input id="title" name="title" maxlength="160" required value="${escapeHtml(record.title)}" placeholder="The name of your title"></div>
       <div class="field"><label for="alternativeTitle">Alternative title</label><input id="alternativeTitle" name="alternativeTitle" maxlength="160" value="${escapeHtml(record.alternativeTitle || "")}"></div>
+      <div class="field full"><p id="duplicate-series-warning" class="field-hint duplicate-warning" role="status" hidden></p></div>
       <div class="field"><label for="author">Author</label><input id="author" name="author" maxlength="120" value="${escapeHtml(record.author || "")}"></div>
       <div class="field"><label for="artist">Artist / Illustrator</label><input id="artist" name="artist" maxlength="120" value="${escapeHtml(record.artist || "")}"></div>
       <div class="field"><label for="year">Release year</label><input id="year" name="year" type="number" min="1" max="${new Date().getFullYear() + 10}" step="1" value="${escapeHtml(record.year || "")}" placeholder="e.g. 2022"></div>
