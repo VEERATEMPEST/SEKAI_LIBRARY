@@ -22,9 +22,9 @@ export function renderDashboard(titles) {
     ["▦", titles.length, "Total collection", ""],
     ["A", titles.filter((title) => mangaTypes.includes(title.type)).length, "Anime & comics", "pink"],
     ["N", titles.filter((title) => ["Novel", "Light Novel"].includes(title.type)).length, "Novels", "blue"],
-    ["◷", titles.filter((title) => title.status === "Currently Reading" || title.status === "Re-reading").length, "Currently reading", "orange"],
+    ["◷", titles.filter((title) => ["Currently Reading", "Re-reading", "Watching"].includes(title.status)).length, "In progress", "orange"],
     ["✓", titles.filter((title) => title.status === "Completed").length, "Completed", "green"],
-    ["✦", titles.filter((title) => title.status === "Plan to Read").length, "Plan to read", ""],
+    ["✦", titles.filter((title) => ["Plan to Read", "Plan to Watch"].includes(title.status)).length, "Plan to read / watch", ""],
     ["Ⅱ", titles.filter((title) => title.status === "On Hold").length, "On hold", "orange"],
     ["♥", titles.filter((title) => title.favorite).length, "Favorites", "pink"]
   ];

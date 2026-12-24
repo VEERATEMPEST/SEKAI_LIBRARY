@@ -1,3 +1,5 @@
+import { findDuplicateSeries } from "./storage.js";
+
 const DB_NAME = "yomi-library";
 const DB_VERSION = 1;
 const STORE = "titles";
@@ -66,7 +68,25 @@ export async function getTitle(id) {
 
 export async function saveTitle(title) {
   const db = await openDatabase();
-  return writeResult(db, (store) => store.put(title));
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE, "readwrite");
+    const store = transaction.objectStore(STORE);
+    const getAllRequest = store.getAll();
+    getAllRequest.onsuccess = () => {
+      const duplicate = findDuplicateSeries(title, getAllRequest.result, title.id);
+      if (duplicate) {
+        transaction.abort();
+        reject(new Error(`“${title.title}” is already in your library as “${duplicate.title}”.`));
+        return;
+      }
+      store.put(title);
+    };
+    transaction.oncomplete = () => resolve(title);
+    transaction.onerror = () => reject(transaction.error || new Error("The database write failed."));
+    transaction.onabort = () => {
+      if (!transaction.error) reject(new Error("The database transaction was cancelled."));
+    };
+  });
 }
 
 export async function saveTitles(titles) {
@@ -74,7 +94,15 @@ export async function saveTitles(titles) {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE, "readwrite");
     const store = transaction.objectStore(STORE);
-    titles.forEach((title) => store.put(title));
+    const getAllRequest = store.getAll();
+    getAllRequest.onsuccess = () => {
+      const accepted = [...getAllRequest.result];
+      titles.forEach((title) => {
+        if (findDuplicateSeries(title, accepted)) return;
+        accepted.push(title);
+        store.put(title);
+      });
+    };
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error || new Error("Could not save imported titles."));
     transaction.onabort = () => reject(transaction.error || new Error("Import was cancelled by the database."));
